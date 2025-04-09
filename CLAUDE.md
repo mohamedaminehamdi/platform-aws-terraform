@@ -99,3 +99,63 @@ Follow standard Terraform conventions:
 4. Show the plan to the user before applying
 5. Only apply after user confirmation
 
+### Modifying Existing Resources
+1. Read the current `.tf` file first
+2. Check if the change could force resource replacement
+3. If replacement risk exists, add to `lifecycle { ignore_changes }` or match the existing AWS value
+4. Run `terraform plan` and verify 0 destroys
+
+## Common Commands
+
+```bash
+terraform init                    # Initialize
+terraform fmt                     # Format .tf files
+terraform validate                # Check syntax
+terraform plan                    # Preview changes
+terraform apply                   # Apply (requires user confirmation)
+terraform state list              # List managed resources
+terraform import <addr> <id>      # Import existing resource
+
+# AWS CLI (always use profile)
+aws <command> --profile newaccount
+```
+
+## DNS Zones
+
+- **example.com** - Main application domain
+- **vegasnightpulse.com** - Additional domain
+
+## Key Infrastructure
+
+- 5 unattached EIPs - review if these can be released to save costs
+- 4 stopped instances (geofan, health, platform-staging, luxury-travel) - review if needed
+
+## Import Gotchas (Lessons Learned)
+
+These are common dead ends encountered during terraform import. Keep them in mind:
+
+### Security Group Names & Descriptions
+- **SG names in AWS may differ from what you expect** - always check the actual AWS name before writing TF (e.g., `backend-alb-sg` not `platform-backend-alb-sg`)
+- **SG description changes force replacement** - descriptions are immutable in AWS. Always match the exact description from AWS, or use `lifecycle { ignore_changes = [description] }` for launch-wizard SGs
+
+### EKS Cluster
+- **`bootstrap_self_managed_addons`** defaults to `true` in Terraform but is `false` in existing clusters - this forces replacement. Always set it explicitly to match the existing cluster
+- **EKS-managed SG** (`eks-cluster-sg-*`) is auto-created by EKS - use `lifecycle { ignore_changes = [ingress, egress] }` on custom SGs
+- **EKS node group** scaling - use `lifecycle { ignore_changes = [scaling_config[0].desired_size] }` since autoscaler changes this
+- **EKS version** - use `lifecycle { ignore_changes = [version] }` to prevent unintended upgrades
+
+### IAM Policies
+- **Policy name changes force replacement** - if using `for_each`, ensure the generated name exactly matches the existing AWS policy name
+- **Policy description changes force replacement** - always include the existing description from AWS
+- **Key pairs import by name**, not by ID - e.g., `terraform import aws_key_pair.foo key-name` not `key-id`
+
+### Route53
+- **ACM validation CNAME names** are auto-generated and unique - get actual values from `aws route53 list-resource-record-sets` before writing TF
+- **Import format**: `ZONEID_recordname_type` (e.g., `Z123_www.example.com_A`)
+- **Target group attachments** cannot be imported - they must be created (safe to apply, just registers existing instances)
+
+### S3 Buckets
+- **Cannot import cross-region buckets** - if a bucket is in us-east-1 and your provider is us-west-2, skip it
+
+### VPC
+- **`enable_dns_hostnames`** may be false in existing VPCs even though you'd expect it to be true - always check
