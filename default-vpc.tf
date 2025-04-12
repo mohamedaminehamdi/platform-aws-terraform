@@ -1,0 +1,195 @@
+################################################################################
+# Default VPC - Data Sources
+################################################################################
+
+data "aws_vpc" "default" {
+  default = true
+}
+
+data "aws_internet_gateway" "default" {
+  filter {
+    name   = "attachment.vpc-id"
+    values = [data.aws_vpc.default.id]
+  }
+}
+
+data "aws_subnet" "default_2a" {
+  id = "subnet-0f57f16f14485b883"
+}
+
+data "aws_subnet" "default_2b" {
+  id = "subnet-043612fe3b962e3ed"
+}
+
+data "aws_subnet" "default_2c" {
+  id = "subnet-0fd2fe28f1cd8a7a5"
+}
+
+data "aws_subnet" "default_2d" {
+  id = "subnet-0f9e5164cd3aaa6cb"
+}
+
+################################################################################
+# Default VPC Security Groups
+################################################################################
+
+# NetBird VPN Security Group
+resource "aws_security_group" "netbird_vpn" {
+  name        = "NetBird VPN Security"
+  description = "NetBird VPN Security"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 51820
+    to_port     = 51820
+    protocol    = "udp"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "WireGuard"
+  }
+
+  ingress {
+    from_port   = 33073
+    to_port     = 33073
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "NetBird Admin Panel"
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "netbird-vpn-sg"
+  }
+}
+
+# launch-wizard-1 (rpotential-google-fuzebox-fontend)
+resource "aws_security_group" "launch_wizard_1" {
+  name        = "launch-wizard-1"
+  description = "launch-wizard-1 created 2025-08-21T14:09:55.513Z"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  lifecycle {
+    ignore_changes = [description]
+  }
+}
+
+# launch-wizard-2 (luxury-travel)
+resource "aws_security_group" "launch_wizard_2" {
+  name        = "launch-wizard-2"
+  description = "launch-wizard-2 created 2025-07-28T21:13:25.929Z"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  lifecycle {
+    ignore_changes = [description]
+  }
+}
+
+# launch-wizard-3 (platform-landing)
+resource "aws_security_group" "launch_wizard_3" {
+  name        = "launch-wizard-3"
+  description = "launch-wizard-3 created 2025-07-21T14:51:36.289Z"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
