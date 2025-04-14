@@ -381,3 +381,198 @@ resource "aws_security_group" "launch_wizard_10" {
   description = "launch-wizard-10 created 2025-08-13T09:37:05.949Z"
   vpc_id      = data.aws_vpc.default.id
 
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  lifecycle {
+    ignore_changes = [description]
+  }
+}
+
+# launch-wizard-12 (health)
+resource "aws_security_group" "launch_wizard_12" {
+  name        = "launch-wizard-12"
+  description = "launch-wizard-12 created 2025-08-14T13:46:22.498Z"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  lifecycle {
+    ignore_changes = [description]
+  }
+}
+
+# launch-wizard-13 (platform-staging)
+resource "aws_security_group" "launch_wizard_13" {
+  name        = "launch-wizard-13"
+  description = "launch-wizard-13 created 2025-08-16T00:18:07.755Z"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  lifecycle {
+    ignore_changes = [description]
+  }
+}
+
+# launch-wizard-16 (platform-app)
+resource "aws_security_group" "launch_wizard_16" {
+  name        = "launch-wizard-16"
+  description = "launch-wizard-16 created 2025-09-08T14:19:04.600Z"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  lifecycle {
+    ignore_changes = [description]
+  }
+}
+
+################################################################################
+# Default VPC - EC2 Instances (Running)
+################################################################################
+
+resource "aws_instance" "platform_landing" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.micro"
+  subnet_id              = data.aws_subnet.default_2b.id
+  vpc_security_group_ids = [aws_security_group.launch_wizard_3.id]
+  key_name               = aws_key_pair.webserver_access.key_name
+  iam_instance_profile   = aws_iam_instance_profile.pull_ecr.name
+
+  tags = {
+    Name = "platform-landing"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+resource "aws_instance" "infisical" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.small"
+  subnet_id              = data.aws_subnet.default_2b.id
+  vpc_security_group_ids = [aws_security_group.launch_wizard_4.id]
+  key_name               = aws_key_pair.infisical_access.key_name
+
+  tags = {
+    Name = "infisical server"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+resource "aws_instance" "netbird_vpn" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.small"
+  subnet_id              = data.aws_subnet.default_2b.id
+  vpc_security_group_ids = [aws_security_group.netbird_vpn.id]
+  key_name               = aws_key_pair.netbird_access.key_name
+  source_dest_check      = false
+
