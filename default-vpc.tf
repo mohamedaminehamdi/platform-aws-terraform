@@ -576,3 +576,191 @@ resource "aws_instance" "netbird_vpn" {
   key_name               = aws_key_pair.netbird_access.key_name
   source_dest_check      = false
 
+  tags = {
+    Name = "netbird-vpn"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+resource "aws_instance" "tools" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.small"
+  subnet_id              = data.aws_subnet.default_2b.id
+  vpc_security_group_ids = [aws_security_group.launch_wizard_5.id]
+  key_name               = aws_key_pair.webserver_access.key_name
+
+  tags = {
+    Name = "tools"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+resource "aws_instance" "dify_aws" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.xlarge"
+  subnet_id              = data.aws_subnet.default_2b.id
+  vpc_security_group_ids = [aws_security_group.launch_wizard_8.id]
+  key_name               = aws_key_pair.platform_ec2_access.key_name
+
+  tags = {
+    Name = "dify-aws"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+resource "aws_instance" "rpotential" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.large"
+  subnet_id              = data.aws_subnet.default_2b.id
+  vpc_security_group_ids = [aws_security_group.launch_wizard_6.id]
+  key_name               = aws_key_pair.webserver_access.key_name
+
+  tags = {
+    Name = "rpotential"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+resource "aws_instance" "platform_app" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.xlarge"
+  subnet_id              = data.aws_subnet.default_2b.id
+  vpc_security_group_ids = [aws_security_group.launch_wizard_16.id]
+  key_name               = aws_key_pair.webserver_access.key_name
+  iam_instance_profile   = aws_iam_instance_profile.pull_ecr.name
+
+  tags = {
+    Name = "platform-app"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+resource "aws_instance" "rpotential_google_fuzebox" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.medium"
+  subnet_id              = data.aws_subnet.default_2b.id
+  vpc_security_group_ids = [aws_security_group.launch_wizard_1.id]
+  key_name               = aws_key_pair.webserver_access.key_name
+  iam_instance_profile   = aws_iam_instance_profile.pull_ecr.name
+
+  tags = {
+    Name = "rpotential-google-fuzebox-fontend"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+################################################################################
+# Default VPC - EC2 Instances (Stopped)
+################################################################################
+
+resource "aws_instance" "geofan" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.small"
+  subnet_id              = data.aws_subnet.default_2c.id
+  vpc_security_group_ids = [aws_security_group.launch_wizard_10.id]
+  key_name               = aws_key_pair.webserver_access.key_name
+  iam_instance_profile   = aws_iam_instance_profile.pull_ecr.name
+
+  tags = {
+    Name = "geofan"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+resource "aws_instance" "health" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.large"
+  subnet_id              = data.aws_subnet.default_2c.id
+  vpc_security_group_ids = [aws_security_group.launch_wizard_12.id]
+  key_name               = aws_key_pair.webserver_access.key_name
+  iam_instance_profile   = aws_iam_instance_profile.pull_ecr.name
+
+  tags = {
+    Name = "health"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+resource "aws_instance" "platform_staging" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.small"
+  subnet_id              = data.aws_subnet.default_2b.id
+  vpc_security_group_ids = [aws_security_group.launch_wizard_13.id]
+  key_name               = aws_key_pair.platform_ec2_access.key_name
+  iam_instance_profile   = aws_iam_instance_profile.pull_ecr.name
+
+  tags = {
+    Name = "platform-staging"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+resource "aws_instance" "luxury_travel" {
+  ami                    = "ami-0b8c6b923777519db"
+  instance_type          = "t2.large"
+  subnet_id              = data.aws_subnet.default_2b.id
+  vpc_security_group_ids = [aws_security_group.launch_wizard_2.id]
+  key_name               = aws_key_pair.webserver_access.key_name
+  iam_instance_profile   = aws_iam_instance_profile.pull_ecr.name
+
+  tags = {
+    Name = "luxury-travel"
+  }
+
+  lifecycle {
+    ignore_changes = [ami, user_data, user_data_base64, launch_template]
+  }
+}
+
+################################################################################
+# Default VPC - Elastic IPs
+################################################################################
+
+resource "aws_eip" "platform_landing" {
+  instance = aws_instance.platform_landing.id
+  domain   = "vpc"
+}
+
+resource "aws_eip" "netbird_vpn" {
+  instance = aws_instance.netbird_vpn.id
+  domain   = "vpc"
+
+  tags = {
+    Name = "NetBird VPN"
+  }
+}
+
+################################################################################
+# Unattached Elastic IPs
+################################################################################
+
+resource "aws_eip" "unattached_4" {
+  domain = "vpc"
+}
