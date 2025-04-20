@@ -205,3 +205,87 @@ resource "aws_security_group" "eks_cluster" {
     Environment = "development"
   }
 
+  lifecycle {
+    ignore_changes = [ingress, egress]
+  }
+}
+
+resource "aws_security_group" "eks_nodes" {
+  name        = "platform-kube-dev-node-sg"
+  description = "Security group for EKS worker nodes"
+  vpc_id      = aws_vpc.eks.id
+
+  ingress {
+    from_port = 0
+    to_port   = 0
+    protocol  = "-1"
+    self      = true
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name        = "platform-kube-dev-node-sg"
+    Project     = "platform-kube"
+    Environment = "development"
+  }
+
+  lifecycle {
+    ignore_changes = [ingress, egress]
+  }
+}
+
+################################################################################
+# EKS Cluster
+################################################################################
+
+resource "aws_eks_cluster" "platform_kube_dev" {
+  name                          = "platform-kube-dev"
+  role_arn                      = aws_iam_role.eks_cluster.arn
+  version                       = "1.35"
+  bootstrap_self_managed_addons = false
+
+  vpc_config {
+    subnet_ids = [
+      aws_subnet.eks_public_2a.id,
+      aws_subnet.eks_public_2b.id,
+      aws_subnet.eks_private_2a.id,
+      aws_subnet.eks_private_2b.id,
+    ]
+
+    security_group_ids = [aws_security_group.eks_cluster.id]
+
+    endpoint_private_access = true
+    endpoint_public_access  = true
+    public_access_cidrs     = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Project     = "platform-kube"
+    Environment = "development"
+  }
+
+  depends_on = [
+    aws_iam_role_policy_attachment.eks_cluster_policy,
+    aws_iam_role_policy_attachment.eks_vpc_resource_controller,
+  ]
+
+  lifecycle {
+    ignore_changes = [version]
+  }
+}
+
+################################################################################
+# EKS Node Group
+################################################################################
+
+resource "aws_eks_node_group" "general" {
+  cluster_name    = aws_eks_cluster.platform_kube_dev.name
+  node_group_name = "general"
+  node_role_arn   = aws_iam_role.eks_node_group.arn
+
