@@ -154,3 +154,133 @@ resource "aws_iam_policy" "platform_ec2_role_policy" {
   })
 }
 
+resource "aws_iam_role_policy_attachment" "platform_ec2_role_policy" {
+  role       = aws_iam_role.platform_ec2_role.name
+  policy_arn = aws_iam_policy.platform_ec2_role_policy.arn
+}
+
+resource "aws_iam_instance_profile" "platform_ec2_role" {
+  name = "platform-ec2-role-instance-profile"
+  role = aws_iam_role.platform_ec2_role.name
+}
+
+################################################################################
+# Pull_ECR role (landing, stopped instances)
+################################################################################
+
+resource "aws_iam_role" "pull_ecr" {
+  name        = "Pull_ECR"
+  description = "Allows EC2 instances to call AWS services on your behalf."
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "pull_ecr" {
+  role       = aws_iam_role.pull_ecr.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+}
+
+resource "aws_iam_instance_profile" "pull_ecr" {
+  name = "Pull_ECR"
+  role = aws_iam_role.pull_ecr.name
+}
+
+################################################################################
+# Read_Write_Secrets role
+################################################################################
+
+resource "aws_iam_role" "read_write_secrets" {
+  name        = "Read_Write_Secrets"
+  description = "Allows EC2 instances to call AWS services on your behalf."
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "read_write_secrets" {
+  role       = aws_iam_role.read_write_secrets.name
+  policy_arn = "arn:aws:iam::aws:policy/SecretsManagerReadWrite"
+}
+
+resource "aws_iam_instance_profile" "read_write_secrets" {
+  name = "Read_Write_Secrets"
+  role = aws_iam_role.read_write_secrets.name
+}
+
+################################################################################
+# IAM Roles - EKS Cluster
+################################################################################
+
+resource "aws_iam_role" "eks_cluster" {
+  name = "platform-kube-dev-cluster-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "eks.amazonaws.com"
+        }
+      }
+    ]
+  })
+
+  tags = {
+    Project     = "platform-kube"
+    Environment = "development"
+  }
+}
+
+resource "aws_iam_role_policy_attachment" "eks_cluster_policy" {
+  role       = aws_iam_role.eks_cluster.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
+}
+
+resource "aws_iam_role_policy_attachment" "eks_vpc_resource_controller" {
+  role       = aws_iam_role.eks_cluster.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEKSVPCResourceController"
+}
+
+################################################################################
+# IAM Roles - EKS Node Group
+################################################################################
+
+resource "aws_iam_role" "eks_node_group" {
+  name = "platform-kube-dev-node-group-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+      }
+    ]
+  })
+
