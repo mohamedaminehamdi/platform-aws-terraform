@@ -284,3 +284,218 @@ resource "aws_iam_role" "eks_node_group" {
     ]
   })
 
+  tags = {
+    Project     = "platform-kube"
+    Environment = "development"
+  }
+}
+
+resource "aws_iam_role_policy_attachment" "eks_worker_node" {
+  role       = aws_iam_role.eks_node_group.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
+}
+
+resource "aws_iam_role_policy_attachment" "eks_cni" {
+  role       = aws_iam_role.eks_node_group.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"
+}
+
+resource "aws_iam_role_policy_attachment" "eks_ecr_readonly" {
+  role       = aws_iam_role.eks_node_group.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+}
+
+resource "aws_iam_role_policy_attachment" "eks_ssm" {
+  role       = aws_iam_role.eks_node_group.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+################################################################################
+# IAM - OIDC Provider for EKS
+################################################################################
+
+data "aws_eks_cluster" "platform_kube_dev" {
+  name = aws_eks_cluster.platform_kube_dev.name
+}
+
+resource "aws_iam_openid_connect_provider" "eks" {
+  url = data.aws_eks_cluster.platform_kube_dev.identity[0].oidc[0].issuer
+
+  client_id_list = ["sts.amazonaws.com"]
+
+  thumbprint_list = ["9e99a48a9960b14926bb7f3b02e22da2b0ab7280"]
+}
+
+################################################################################
+# IAM - EKS CSI Roles (Secrets Manager access for pods)
+################################################################################
+
+locals {
+  oidc_provider_arn = aws_iam_openid_connect_provider.eks.arn
+  oidc_provider_url = replace(aws_iam_openid_connect_provider.eks.url, "https://", "")
+
+  csi_roles = {
+    "dev-backend" = {
+      name        = "platform-kube-dev-backend-csi-role"
+      policy_name = "platform-kube-dev-backend-csi-secrets-manager-policy"
+      policy_desc = "Allow backend CSI driver to access AWS Secrets Manager"
+      namespace   = "platform-dev"
+      sa          = "platform-backend-sa"
+      secret_arn  = "arn:aws:secretsmanager:us-west-2:123456789012:secret:platform-dev-backend*"
+    }
+    "dev-frontend" = {
+      name        = "platform-kube-dev-frontend-csi-role"
+      policy_name = "platform-kube-dev-frontend-csi-secrets-manager-policy"
+      policy_desc = "Allow frontend CSI driver to access AWS Secrets Manager"
+      namespace   = "platform-dev"
+      sa          = "platform-frontend-sa"
+      secret_arn  = "arn:aws:secretsmanager:us-west-2:123456789012:secret:platform-dev-frontend*"
+    }
+    "staging-backend" = {
+      name        = "platform-kube-staging-backend-csi-role"
+      policy_name = "platform-kube-staging-backend-csi-secrets-manager-policy"
+      policy_desc = "Allow staging backend CSI driver to access AWS Secrets Manager"
+      namespace   = "platform-staging"
+      sa          = "platform-backend-sa"
+      secret_arn  = "arn:aws:secretsmanager:us-west-2:123456789012:secret:platform-staging-backend*"
+    }
+    "staging-frontend" = {
+      name        = "platform-kube-staging-frontend-csi-role"
+      policy_name = "platform-kube-staging-frontend-csi-secrets-manager-policy"
+      policy_desc = "Allow staging frontend CSI driver to access AWS Secrets Manager"
+      namespace   = "platform-staging"
+      sa          = "platform-frontend-sa"
+      secret_arn  = "arn:aws:secretsmanager:us-west-2:123456789012:secret:platform-staging-frontend*"
+    }
+    "prod-backend" = {
+      name        = "platform-kube-prod-backend-csi-role"
+      policy_name = "platform-kube-prod-backend-csi-secrets-manager-policy"
+      policy_desc = "Allow production backend CSI driver to access AWS Secrets Manager"
+      namespace   = "platform-prod"
+      sa          = "platform-backend-sa"
+      secret_arn  = "arn:aws:secretsmanager:us-west-2:123456789012:secret:platform-prod-backend*"
+    }
+    "prod-frontend" = {
+      name        = "platform-kube-prod-frontend-csi-role"
+      policy_name = "platform-kube-prod-frontend-csi-secrets-manager-policy"
+      policy_desc = "Allow production frontend CSI driver to access AWS Secrets Manager"
+      namespace   = "platform-prod"
+      sa          = "platform-frontend-sa"
+      secret_arn  = "arn:aws:secretsmanager:us-west-2:123456789012:secret:platform-prod-frontend*"
+    }
+  }
+}
+
+resource "aws_iam_role" "csi" {
+  for_each = local.csi_roles
+
+  name = each.value.name
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Federated = local.oidc_provider_arn
+        }
+        Action = "sts:AssumeRoleWithWebIdentity"
+        Condition = {
+          StringEquals = {
+            "${local.oidc_provider_url}:aud" = "sts.amazonaws.com"
+            "${local.oidc_provider_url}:sub" = "system:serviceaccount:${each.value.namespace}:${each.value.sa}"
+          }
+        }
+      }
+    ]
+  })
+
+  tags = {
+    Project     = "platform-kube"
+    Environment = split("-", each.key)[0]
+  }
+}
+
+resource "aws_iam_policy" "csi" {
+  for_each = local.csi_roles
+
+  name        = each.value.policy_name
+  description = each.value.policy_desc
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action   = ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"]
+        Effect   = "Allow"
+        Resource = each.value.secret_arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "csi" {
+  for_each = local.csi_roles
+
+  role       = aws_iam_role.csi[each.key].name
+  policy_arn = aws_iam_policy.csi[each.key].arn
+}
+
+################################################################################
+# IAM - EKS cert-manager Role
+################################################################################
+
+resource "aws_iam_role" "cert_manager" {
+  name = "platform-kube-dev-cert-manager-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Federated = local.oidc_provider_arn
+        }
+        Action = "sts:AssumeRoleWithWebIdentity"
+        Condition = {
+          StringEquals = {
+            "${local.oidc_provider_url}:aud" = "sts.amazonaws.com"
+            "${local.oidc_provider_url}:sub" = "system:serviceaccount:cert-manager:cert-manager"
+          }
+        }
+      }
+    ]
+  })
+
+  tags = {
+    Project     = "platform-kube"
+    Environment = "development"
+  }
+}
+
+resource "aws_iam_policy" "cert_manager" {
+  name        = "platform-kube-dev-cert-manager-route53"
+  description = "IAM policy for cert-manager to manage Route 53 records for DNS-01 challenge"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action   = ["route53:GetChange"]
+        Effect   = "Allow"
+        Resource = "arn:aws:route53:::change/*"
+      },
+      {
+        Action   = ["route53:ChangeResourceRecordSets", "route53:ListResourceRecordSets"]
+        Effect   = "Allow"
+        Resource = "arn:aws:route53:::hostedzone/*"
+      },
+      {
+        Action   = ["route53:ListHostedZonesByName", "route53:ListHostedZones"]
+        Effect   = "Allow"
+        Resource = "*"
+      }
+    ]
+  })
+}
+
