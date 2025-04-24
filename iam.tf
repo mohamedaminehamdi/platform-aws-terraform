@@ -499,3 +499,65 @@ resource "aws_iam_policy" "cert_manager" {
   })
 }
 
+resource "aws_iam_role_policy_attachment" "cert_manager" {
+  role       = aws_iam_role.cert_manager.name
+  policy_arn = aws_iam_policy.cert_manager.arn
+}
+
+################################################################################
+# IAM - EKS external-dns Role
+################################################################################
+
+resource "aws_iam_role" "external_dns" {
+  name = "platform-kube-dev-external-dns-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Federated = local.oidc_provider_arn
+        }
+        Action = "sts:AssumeRoleWithWebIdentity"
+        Condition = {
+          StringEquals = {
+            "${local.oidc_provider_url}:aud" = "sts.amazonaws.com"
+            "${local.oidc_provider_url}:sub" = "system:serviceaccount:external-dns:external-dns"
+          }
+        }
+      }
+    ]
+  })
+
+  tags = {
+    Project     = "platform-kube"
+    Environment = "development"
+  }
+}
+
+resource "aws_iam_policy" "external_dns" {
+  name        = "platform-kube-dev-external-dns-policy"
+  description = "IAM policy for ExternalDNS to manage Route 53 records"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action   = ["route53:ChangeResourceRecordSets"]
+        Effect   = "Allow"
+        Resource = ["arn:aws:route53:::hostedzone/${aws_route53_zone.example_com.zone_id}"]
+      },
+      {
+        Action   = ["route53:ListHostedZones", "route53:ListResourceRecordSets", "route53:ListTagsForResource"]
+        Effect   = "Allow"
+        Resource = ["*"]
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "external_dns" {
+  role       = aws_iam_role.external_dns.name
+  policy_arn = aws_iam_policy.external_dns.arn
+}
