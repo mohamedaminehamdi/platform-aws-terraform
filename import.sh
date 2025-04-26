@@ -97,3 +97,97 @@ terraform import aws_iam_policy.platform_ec2_role_policy arn:aws:iam::1234567890
 terraform import aws_iam_role_policy_attachment.platform_ec2_role_policy platform-ec2-role/arn:aws:iam::123456789012:policy/platform-ec2-role-policy
 terraform import aws_iam_instance_profile.platform_ec2_role platform-ec2-role-instance-profile
 
+terraform import aws_iam_role.pull_ecr Pull_ECR
+terraform import aws_iam_role_policy_attachment.pull_ecr 'Pull_ECR/arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly'
+terraform import aws_iam_instance_profile.pull_ecr Pull_ECR
+
+terraform import aws_iam_role.read_write_secrets Read_Write_Secrets
+terraform import aws_iam_role_policy_attachment.read_write_secrets 'Read_Write_Secrets/arn:aws:iam::aws:policy/SecretsManagerReadWrite'
+terraform import aws_iam_instance_profile.read_write_secrets Read_Write_Secrets
+
+echo "=== Importing EKS VPC ==="
+terraform import aws_vpc.eks vpc-007c411d3b62b54cf
+terraform import aws_subnet.eks_public_2a subnet-0661d764342b9041b
+terraform import aws_subnet.eks_public_2b subnet-09dbe2d3e404296f6
+terraform import aws_subnet.eks_private_2a subnet-05167bf899ee1ce37
+terraform import aws_subnet.eks_private_2b subnet-077a4ab63bd09cd8c
+terraform import aws_internet_gateway.eks igw-08fca47b085a372df
+terraform import aws_eip.eks_nat eipalloc-0e2d9956254b061f7
+terraform import aws_nat_gateway.eks nat-0ce5a8f99c628e838
+terraform import aws_route_table.eks_public rtb-0e7b97fea58709574
+terraform import aws_route_table.eks_private rtb-0d02bdfb2f2671efd
+terraform import aws_route_table_association.eks_public_2a subnet-0661d764342b9041b/rtb-0e7b97fea58709574
+terraform import aws_route_table_association.eks_public_2b subnet-09dbe2d3e404296f6/rtb-0e7b97fea58709574
+terraform import aws_route_table_association.eks_private_2a subnet-05167bf899ee1ce37/rtb-0d02bdfb2f2671efd
+terraform import aws_route_table_association.eks_private_2b subnet-077a4ab63bd09cd8c/rtb-0d02bdfb2f2671efd
+
+echo "=== Importing EKS Security Groups ==="
+terraform import aws_security_group.eks_cluster sg-0e04247c1d54d9a42
+terraform import aws_security_group.eks_nodes sg-0aed2ecd4de158669
+
+echo "=== Importing EKS Cluster ==="
+terraform import aws_eks_cluster.platform_kube_dev platform-kube-dev
+terraform import aws_eks_node_group.general platform-kube-dev:general
+
+echo "=== Importing EKS IAM ==="
+terraform import aws_iam_role.eks_cluster platform-kube-dev-cluster-role
+terraform import aws_iam_role_policy_attachment.eks_cluster_policy 'platform-kube-dev-cluster-role/arn:aws:iam::aws:policy/AmazonEKSClusterPolicy'
+terraform import aws_iam_role_policy_attachment.eks_vpc_resource_controller 'platform-kube-dev-cluster-role/arn:aws:iam::aws:policy/AmazonEKSVPCResourceController'
+
+terraform import aws_iam_role.eks_node_group platform-kube-dev-node-group-role
+terraform import aws_iam_role_policy_attachment.eks_worker_node 'platform-kube-dev-node-group-role/arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy'
+terraform import aws_iam_role_policy_attachment.eks_cni 'platform-kube-dev-node-group-role/arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy'
+terraform import aws_iam_role_policy_attachment.eks_ecr_readonly 'platform-kube-dev-node-group-role/arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly'
+terraform import aws_iam_role_policy_attachment.eks_ssm 'platform-kube-dev-node-group-role/arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore'
+
+echo "=== Importing OIDC Provider ==="
+terraform import aws_iam_openid_connect_provider.eks arn:aws:iam::123456789012:oidc-provider/oidc.eks.us-west-2.amazonaws.com/id/0EDBF93F3F51DC419BC1DA30342A46F9
+
+echo "=== Importing CSI Roles ==="
+terraform import 'aws_iam_role.csi["dev-backend"]' platform-kube-dev-backend-csi-role
+terraform import 'aws_iam_role.csi["dev-frontend"]' platform-kube-dev-frontend-csi-role
+terraform import 'aws_iam_role.csi["staging-backend"]' platform-kube-staging-backend-csi-role
+terraform import 'aws_iam_role.csi["staging-frontend"]' platform-kube-staging-frontend-csi-role
+terraform import 'aws_iam_role.csi["prod-backend"]' platform-kube-prod-backend-csi-role
+terraform import 'aws_iam_role.csi["prod-frontend"]' platform-kube-prod-frontend-csi-role
+
+terraform import 'aws_iam_policy.csi["dev-backend"]' arn:aws:iam::123456789012:policy/platform-kube-dev-backend-csi-secrets-manager-policy
+terraform import 'aws_iam_policy.csi["dev-frontend"]' arn:aws:iam::123456789012:policy/platform-kube-dev-frontend-csi-secrets-manager-policy
+terraform import 'aws_iam_policy.csi["staging-backend"]' arn:aws:iam::123456789012:policy/platform-kube-staging-backend-csi-secrets-manager-policy
+terraform import 'aws_iam_policy.csi["staging-frontend"]' arn:aws:iam::123456789012:policy/platform-kube-staging-frontend-csi-secrets-manager-policy
+terraform import 'aws_iam_policy.csi["prod-backend"]' arn:aws:iam::123456789012:policy/platform-kube-prod-backend-csi-secrets-manager-policy
+terraform import 'aws_iam_policy.csi["prod-frontend"]' arn:aws:iam::123456789012:policy/platform-kube-prod-frontend-csi-secrets-manager-policy
+
+terraform import 'aws_iam_role_policy_attachment.csi["dev-backend"]' platform-kube-dev-backend-csi-role/arn:aws:iam::123456789012:policy/platform-kube-dev-backend-csi-secrets-manager-policy
+terraform import 'aws_iam_role_policy_attachment.csi["dev-frontend"]' platform-kube-dev-frontend-csi-role/arn:aws:iam::123456789012:policy/platform-kube-dev-frontend-csi-secrets-manager-policy
+terraform import 'aws_iam_role_policy_attachment.csi["staging-backend"]' platform-kube-staging-backend-csi-role/arn:aws:iam::123456789012:policy/platform-kube-staging-backend-csi-secrets-manager-policy
+terraform import 'aws_iam_role_policy_attachment.csi["staging-frontend"]' platform-kube-staging-frontend-csi-role/arn:aws:iam::123456789012:policy/platform-kube-staging-frontend-csi-secrets-manager-policy
+terraform import 'aws_iam_role_policy_attachment.csi["prod-backend"]' platform-kube-prod-backend-csi-role/arn:aws:iam::123456789012:policy/platform-kube-prod-backend-csi-secrets-manager-policy
+terraform import 'aws_iam_role_policy_attachment.csi["prod-frontend"]' platform-kube-prod-frontend-csi-role/arn:aws:iam::123456789012:policy/platform-kube-prod-frontend-csi-secrets-manager-policy
+
+echo "=== Importing cert-manager and external-dns roles ==="
+terraform import aws_iam_role.cert_manager platform-kube-dev-cert-manager-role
+terraform import aws_iam_policy.cert_manager arn:aws:iam::123456789012:policy/platform-kube-dev-cert-manager-route53
+terraform import aws_iam_role_policy_attachment.cert_manager platform-kube-dev-cert-manager-role/arn:aws:iam::123456789012:policy/platform-kube-dev-cert-manager-route53
+
+terraform import aws_iam_role.external_dns platform-kube-dev-external-dns-role
+terraform import aws_iam_policy.external_dns arn:aws:iam::123456789012:policy/platform-kube-dev-external-dns-policy
+terraform import aws_iam_role_policy_attachment.external_dns platform-kube-dev-external-dns-role/arn:aws:iam::123456789012:policy/platform-kube-dev-external-dns-policy
+
+echo "=== Importing S3 Buckets ==="
+terraform import aws_s3_bucket.platform_assets platform-assets-bucket
+terraform import aws_s3_bucket.platform_kube_terraform_state platform-kube-terraform-state
+terraform import aws_s3_bucket_versioning.platform_kube_terraform_state platform-kube-terraform-state
+terraform import aws_s3_bucket_public_access_block.platform_kube_terraform_state platform-kube-terraform-state
+terraform import aws_s3_bucket.platform_mock_data platform-mock-data
+terraform import aws_s3_bucket_public_access_block.platform_mock_data platform-mock-data
+terraform import aws_s3_bucket.lovable_deployer_terraform_state lovable-deployer-terraform-state
+terraform import aws_s3_bucket_versioning.lovable_deployer_terraform_state lovable-deployer-terraform-state
+terraform import aws_s3_bucket_public_access_block.lovable_deployer_terraform_state lovable-deployer-terraform-state
+terraform import aws_s3_bucket.portfolio_example_com portfolio.example.com
+terraform import aws_s3_bucket.platform_app platform-app
+terraform import aws_s3_bucket.vipplay_mock_data vipplay-mock-data
+terraform import aws_s3_bucket_public_access_block.vipplay_mock_data vipplay-mock-data
+terraform import aws_s3_bucket.axesai_data axesai-data
+terraform import aws_s3_bucket_public_access_block.axesai_data axesai-data
+
