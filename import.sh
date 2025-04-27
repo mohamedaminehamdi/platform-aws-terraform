@@ -191,3 +191,32 @@ terraform import aws_s3_bucket_public_access_block.vipplay_mock_data vipplay-moc
 terraform import aws_s3_bucket.axesai_data axesai-data
 terraform import aws_s3_bucket_public_access_block.axesai_data axesai-data
 
+echo "=== Importing ECR Repositories ==="
+terraform import aws_ecr_repository.platform_landing dev/platform-landing
+terraform import aws_ecr_repository.platform_frontend platform-frontend
+terraform import aws_ecr_repository.platform_backend platform-backend
+terraform import aws_ecr_repository.portfolio_platform_app portfolio-platform-app
+terraform import aws_ecr_repository.energy_frontend energy-frontend
+terraform import aws_ecr_repository.energy_backend energy-backend
+terraform import aws_ecr_repository.platform_app_frontend platform-app-frontend
+terraform import aws_ecr_repository.platform_app_backend platform-app-backend
+terraform import aws_ecr_repository.health_frontend health-frontend
+terraform import aws_ecr_repository.health_backend health-backend
+terraform import aws_ecr_repository.luxury_travel_frontend luxury-travel-frontend
+terraform import aws_ecr_repository.luxury_travel_backend luxury-travel-backend
+terraform import aws_ecr_repository.landing_platform_app landing-platform-app
+terraform import aws_ecr_repository.rpotential_google_fuzebox_fontend rpotential-google-fuzebox-fontend
+terraform import aws_ecr_repository.geo_zone_frontend geo-zone-frontend
+terraform import aws_ecr_repository.geo_zone_backend geo-zone-backend
+
+echo "=== Importing Secrets Manager ==="
+terraform import aws_secretsmanager_secret.platform_staging_backend arn:aws:secretsmanager:us-west-2:123456789012:secret:platform-staging-backend-Oox4dQ
+terraform import aws_secretsmanager_secret.platform_staging_frontend arn:aws:secretsmanager:us-west-2:123456789012:secret:platform-staging-frontend-YtnIMG
+terraform import aws_secretsmanager_secret.platform_prod_backend arn:aws:secretsmanager:us-west-2:123456789012:secret:platform-prod-backend-nYM0Of
+terraform import aws_secretsmanager_secret.platform_prod_frontend arn:aws:secretsmanager:us-west-2:123456789012:secret:platform-prod-frontend-Eiz2bF
+
+echo "=== Importing Route53 ==="
+terraform import aws_route53_zone.example_com Z0123456789EXAMPLE01
+terraform import aws_route53_zone.vegasnightpulse Z0123456789EXAMPLE02
+
+echo "=== Done! Run 'terraform plan' to verify ==="
