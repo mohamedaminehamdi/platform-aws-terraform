@@ -212,3 +212,126 @@ resource "aws_route53_record" "example_com_txt" {
   records = ["v=spf1 include:_spf.google.com ~all"]
 }
 
+################################################################################
+# example.com - Alias Records (EKS NLB)
+################################################################################
+
+resource "aws_route53_record" "example_com_argocd" {
+  zone_id = aws_route53_zone.example_com.zone_id
+  name    = "argocd.example.com"
+  type    = "A"
+
+  alias {
+    name                   = "ac00d11aec5ee46b499f4e5b7cf6dd06-a1b19ee65ed7d23f.elb.us-west-2.amazonaws.com"
+    zone_id                = "Z18D5FSROUN65G"
+    evaluate_target_health = true
+  }
+}
+
+resource "aws_route53_record" "example_com_dev" {
+  zone_id = aws_route53_zone.example_com.zone_id
+  name    = "dev.example.com"
+  type    = "A"
+
+  alias {
+    name                   = "ac00d11aec5ee46b499f4e5b7cf6dd06-a1b19ee65ed7d23f.elb.us-west-2.amazonaws.com"
+    zone_id                = "Z18D5FSROUN65G"
+    evaluate_target_health = true
+  }
+}
+
+resource "aws_route53_record" "example_com_api_dev" {
+  zone_id = aws_route53_zone.example_com.zone_id
+  name    = "api.dev.example.com"
+  type    = "A"
+
+  alias {
+    name                   = "ac00d11aec5ee46b499f4e5b7cf6dd06-a1b19ee65ed7d23f.elb.us-west-2.amazonaws.com"
+    zone_id                = "Z18D5FSROUN65G"
+    evaluate_target_health = true
+  }
+}
+
+################################################################################
+# example.com - ACM Validation Records
+################################################################################
+
+resource "aws_route53_record" "demo_example_com_validation" {
+  zone_id = aws_route53_zone.example_com.zone_id
+  name    = "_f4ea409d779d3eabed5d9698698a29f2.demo.example.com"
+  type    = "CNAME"
+  ttl     = 300
+  records = ["_1854efb7b8b0ffde169345cbd4837be7.xlfgrmvvlj.acm-validations.aws."]
+}
+
+resource "aws_route53_record" "api_example_com_validation" {
+  zone_id = aws_route53_zone.example_com.zone_id
+  name    = "_b58cf6ee680aa13ddcaa73cf0103d17b.api.example.com"
+  type    = "CNAME"
+  ttl     = 300
+  records = ["_9e5145df2faead1c64ea742812329fa1.xlfgrmvvlj.acm-validations.aws."]
+}
+
+################################################################################
+# vegasnightpulse.com - Records
+################################################################################
+
+resource "aws_route53_record" "vnp_root" {
+  zone_id = aws_route53_zone.vegasnightpulse.zone_id
+  name    = "vegasnightpulse.com"
+  type    = "A"
+  ttl     = 300
+  records = ["203.0.113.16"]
+}
+
+resource "aws_route53_record" "vnp_www" {
+  zone_id = aws_route53_zone.vegasnightpulse.zone_id
+  name    = "www.vegasnightpulse.com"
+  type    = "A"
+  ttl     = 300
+  records = ["203.0.113.16"]
+}
+
+resource "aws_route53_record" "vnp_demo" {
+  zone_id = aws_route53_zone.vegasnightpulse.zone_id
+  name    = "demo.vegasnightpulse.com"
+  type    = "A"
+  ttl     = 300
+  records = ["203.0.113.17"]
+}
+
+resource "aws_route53_record" "vnp_argocd" {
+  zone_id = aws_route53_zone.vegasnightpulse.zone_id
+  name    = "argocd.platform.vegasnightpulse.com"
+  type    = "A"
+
+  alias {
+    name                   = "a46868e1385a6488c9331224774fbc35-45c4a39d4e65e01d.elb.us-west-2.amazonaws.com"
+    zone_id                = "Z18D5FSROUN65G"
+    evaluate_target_health = true
+  }
+}
+
+resource "aws_route53_record" "vnp_staging_api" {
+  zone_id = aws_route53_zone.vegasnightpulse.zone_id
+  name    = "staging-api.platform.vegasnightpulse.com"
+  type    = "A"
+
+  alias {
+    name                   = "a46868e1385a6488c9331224774fbc35-45c4a39d4e65e01d.elb.us-west-2.amazonaws.com"
+    zone_id                = "Z18D5FSROUN65G"
+    evaluate_target_health = true
+  }
+}
+
+resource "aws_route53_record" "vnp_staging_app" {
+  zone_id = aws_route53_zone.vegasnightpulse.zone_id
+  name    = "staging-app.platform.vegasnightpulse.com"
+  type    = "A"
+
+  alias {
+    name                   = "a46868e1385a6488c9331224774fbc35-45c4a39d4e65e01d.elb.us-west-2.amazonaws.com"
+    zone_id                = "Z18D5FSROUN65G"
+    evaluate_target_health = true
+  }
+}
