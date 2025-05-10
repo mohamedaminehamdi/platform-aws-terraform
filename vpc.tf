@@ -90,3 +90,63 @@ resource "aws_nat_gateway" "platform" {
   allocation_id = aws_eip.platform_nat.id
   subnet_id     = aws_subnet.platform_public_1.id
 
+  tags = {
+    Name = "platform-nat-gateway"
+  }
+
+  depends_on = [aws_internet_gateway.platform]
+}
+
+################################################################################
+# Route Tables
+################################################################################
+
+resource "aws_route_table" "platform_public" {
+  vpc_id = aws_vpc.platform.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.platform.id
+  }
+
+  tags = {
+    Name = "platform-public-rt"
+  }
+}
+
+resource "aws_route_table" "platform_private" {
+  vpc_id = aws_vpc.platform.id
+
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.platform.id
+  }
+
+  tags = {
+    Name = "platform-private-rt"
+  }
+}
+
+################################################################################
+# Route Table Associations
+################################################################################
+
+resource "aws_route_table_association" "platform_public_1" {
+  subnet_id      = aws_subnet.platform_public_1.id
+  route_table_id = aws_route_table.platform_public.id
+}
+
+resource "aws_route_table_association" "platform_public_2" {
+  subnet_id      = aws_subnet.platform_public_2.id
+  route_table_id = aws_route_table.platform_public.id
+}
+
+resource "aws_route_table_association" "platform_private_1" {
+  subnet_id      = aws_subnet.platform_private_1.id
+  route_table_id = aws_route_table.platform_private.id
+}
+
+resource "aws_route_table_association" "platform_private_2" {
+  subnet_id      = aws_subnet.platform_private_2.id
+  route_table_id = aws_route_table.platform_private.id
+}

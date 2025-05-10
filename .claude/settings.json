@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Write",
+      "Edit"
+    ],
+    "deny": []
+  },
+  "instructions": [
+    "Always run terraform fmt after editing .tf files",
+    "Always run terraform plan before terraform apply",
+    "Never run terraform destroy without explicit user confirmation",
+    "Never commit .tfstate, .tfvars, or .terraform/ files",
+    "Always use --profile newaccount for AWS CLI commands",
+    "Do not terraform Databricks resources - they are managed separately"
+  ]
+}
